@@ -1,0 +1,26 @@
+[project]
+name = "onnx-inference"
+version = "0.1.0"
+description = "Standalone ONNX inference for ViT models."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "onnxruntime",
+    "tifffile",
+    "numba",
+    "pyyaml",
+    "tqdm>=4.70.0",
+]
+
+[project.optional-dependencies]
+gpu = [
+    "onnxruntime-gpu",
+]
+
+[project.scripts]
+onnx-inference = "onnx_inference:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

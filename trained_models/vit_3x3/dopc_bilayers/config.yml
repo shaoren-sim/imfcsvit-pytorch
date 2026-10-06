@@ -1,0 +1,165 @@
+BACKEND:
+  BREAK_WHEN_LOSS_NAN: true
+  CUDNN_BENCHMARK: false
+  DATALOADER_PIN_MEMORY: false
+  DATASET_DOWNLOAD_FOLDER: ./dataset
+  SCALE_LEARNING_RATE: false
+BAG_OF_TRICKS:
+  EMA:
+    DO_EMA: true
+    EMA_DECAY: 0.9999
+  GRADIENT_CLIPPING:
+    DO_GRADIENT_CLIPPING: true
+    METHOD: norm
+    NORM_MAX: 1.0
+    NORM_TYPE: 2
+DATALOADER:
+  NUM_WORKERS: 0
+  PER_STEP_BATCH_SIZE: 128
+EXPERIMENT:
+  CHECKPOINTING:
+    CHECKPOINTING_INTERVAL: 100000
+    DO_INTERVAL_CHECKPOINTING: false
+  DEVICE: cuda:0
+  SEED: 3407
+  TASK: REGRESSION
+  WORKDIR: ./workdir_dopc_3x3
+LOGGING:
+  DO_TENSORBOARD_LOGGING: true
+  LOGGING_ITER_INTERVAL: 5000
+LR_SCHEDULER:
+  MIN_LR: 1.0e-05
+  TYPE: ConstantLRWithWarmup
+  WARMUP_STEPS: 30000
+MODEL:
+  NAME: vit_stats_token
+  VISION_TRANSFORMER:
+    ATTENTION_BLOCK:
+      ATTENTION_DROPOUT: 0.1
+      MLP_EXPANSION_RATIO: 2
+      NUM_ATTENTION_HEADS: 6
+      NUM_BLOCKS: 6
+      PROJECTION_DROPOUT: 0.1
+      USE_QKV_BIAS: false
+    EMBEDDING_DIM: 96
+    INITIALIZATION_STDEV: 0.02
+    NORM_LAYER: LN
+    NUM_REGISTER_TOKENS: 0
+    PATCHING:
+      PATCH_SIZE: 3
+      TUBELET_SIZE: 10
+    POSITIONAL_EMBEDDING: sincos
+    POS_EMBED_UNIFORM_POWER: false
+    PREDICTOR: attn_pool
+    QK_SCALE: null
+  WEIGHTS: null
+OPTIMIZER:
+  BASE_LEARNING_RATE: 0.001
+  BETAS:
+  - 0.9
+  - 0.999
+  EPS: 1.0e-08
+  TYPE: AdamW
+  WEIGHT_DECAY: 1e-4
+SIMULATION:
+  BACKEND:
+    MAX_QUEUE_SIZE: 8192
+    QUEUE_RETRY_TIME: 3
+    SIM_COUNT: 4096
+  CONSTANTS:
+    FRAMES: 2500
+    MARGIN: 6.0
+    NUM_PIXELS: 3
+    STEPS_PER_FRAME: 30
+  PARAMETER_SAMPLING_STRATEGY: minmax
+  SIM_2D_PHYSICAL:
+    CONSTANTS:
+      DO_BLEACHING: 0
+      DO_BLINKING: 0
+      FRAME_TIME: 0.00106
+      MAGNIFICATION: 100
+      NA: 1.5
+      PIXEL_SIZE: 24
+      WAVELENGTH: 583
+    DIMENSIONALITY: 4
+    VARIABLES:
+      MAX:
+        BLEACH_FRAME: 10000000
+        BLEACH_RADIUS: 3.0
+        CPS: 20000
+        D1: 20.0
+        D2: 0.0
+        D3: 0.0
+        F2: 0.0
+        F3: 0.0
+        NO_OF_PARTICLES: 30000
+        PSF_SIGMA_0: 1.0
+        TAU_BLEACH: 1000
+        TRIPLET_OFF_RATE: 10000.0
+        TRIPLET_ON_RATE: 10000.0
+      MIN:
+        BLEACH_FRAME: 10000000
+        BLEACH_RADIUS: 3.0
+        CPS: 500
+        D1: 0.01
+        D2: 0.0
+        D3: 0.0
+        F2: 0.0
+        F3: 0.0
+        NO_OF_PARTICLES: 10
+        PSF_SIGMA_0: 0.6
+        TAU_BLEACH: 1
+        TRIPLET_OFF_RATE: 100.0
+        TRIPLET_ON_RATE: 10.0
+      TRANSFORM:
+        BLEACH_FRAME: null
+        BLEACH_RADIUS: null
+        CPS: log
+        D1: log
+        D2: null
+        D3: null
+        F2: null
+        F3: null
+        NO_OF_PARTICLES: log
+        PSF_SIGMA_0: null
+        TAU_BLEACH: null
+        TRIPLET_OFF_RATE: log
+        TRIPLET_ON_RATE: log
+  TYPE: SIM_2D_PHYSICAL
+TASK:
+  REGRESSION:
+    TARGETS:
+    - NO_OF_PARTICLES
+    - D1
+    - CPS
+    - PSF_SIGMA_0
+    TARGET_TRANSFORM:
+    - log_minmax
+    - log_minmax
+    - log_minmax
+    - minmax
+TRAINING:
+  ITERATIONS: 300000
+TRANSFORMS:
+  EVAL: {}
+  TRAIN:
+    DISABLE: false
+    NOISE:
+      EMCCD:
+        DO_SCALING: true
+        PMF_FILE: "trained_models/dark_images/dopc_dark_image.npy"
+        SCALE_MAX: 6.0
+        SCALE_MIN: 0.0
+      FORCE_INT: false
+      GAUSSIAN:
+        SCALE_MAX: 2.0
+        SCALE_MIN: 0.0
+      MIX:
+        GAUSSIAN_PROB: 0.5
+      TYPE: emccd
+  UNIVERSAL:
+    NORMALIZATION: none
+VALIDATION:
+  DO_VALIDATION: true
+  MONITORED_METRIC: val/mse
+  VALIDATION_SET_SIZE: 25600
